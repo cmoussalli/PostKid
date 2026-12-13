@@ -4,6 +4,20 @@ A clean, local-first API client in the spirit of Postman, built on **.NET 10 + .
 No accounts, no cloud, no sync: every collection, request, environment, history entry and
 setting lives in **one SQLite file that you choose the location of**.
 
+![PostKid main window: a collection imported from OpenAPI, a request and its JSON response](docs/screenshots/main-window.png)
+
+## Screenshots
+
+| History | Connect Claude or Codex (Help → F1) |
+|---|---|
+| ![History sidebar grouped by day, with status, time and size](docs/screenshots/history.png) | ![Welcome dialog: MCP setup for Claude Code](docs/screenshots/mcp-guide.png) |
+
+The **MCP guide** opens on first launch and from **Help → Connect Claude or Codex** (F1). It has one tab each for
+Claude Code, Claude Desktop and Codex, with copy-ready commands already filled in with the installed `postkid.exe`
+path, or a one-line prompt to let the assistant set itself up:
+
+![Welcome dialog: the Codex tab with the codex mcp add command and the config.toml snippet](docs/screenshots/mcp-guide-codex.png)
+
 ## Features
 
 - **Requests**: any standard method, URL with `{{variables}}`, query params kept in two-way sync with the URL,
