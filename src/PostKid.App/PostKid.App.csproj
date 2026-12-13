@@ -20,8 +20,8 @@
 		<Company>PostKid</Company>
 		<Product>PostKid</Product>
 		<ApplicationId>dev.postkid.app</ApplicationId>
-		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationDisplayVersion>1.1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>2</ApplicationVersion>
 
 		<!-- Unpackaged: runs as a plain .exe, no MSIX/Store required. -->
 		<WindowsPackageType>None</WindowsPackageType>

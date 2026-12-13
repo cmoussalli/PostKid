@@ -87,6 +87,7 @@
                 </MenuFlyoutItem.KeyboardAccelerators>
             </MenuFlyoutItem>
             <MenuFlyoutItem Text="Keyboard shortcuts" Command="{Binding ShowShortcutsCommand}" />
+            <MenuFlyoutItem Text="Check for updates…" Command="{Binding Updates.CheckNowCommand}" />
             <MenuFlyoutItem Text="About PostKid" Command="{Binding ShowAboutCommand}" />
         </MenuBarItem>
     </ContentPage.MenuBarItems>
@@ -539,6 +540,9 @@
             <Label Grid.Column="1" Text="{Binding WorkspacePath}" Style="{StaticResource Muted}" FontSize="11" LineBreakMode="HeadTruncation" />
         </Grid>
         <BoxView Grid.Row="2" HeightRequest="1" VerticalOptions="Start" />
+
+        <!-- ═════════════ New version available (checked on start-up and from Help) ═════════════ -->
+        <controls:UpdateToast Grid.Row="1" BindingContext="{Binding Updates}" />
 
         <!-- ═════════════ Welcome / connect an AI assistant (first launch, Help, F1) ═════════════ -->
         <controls:WelcomeOverlay Grid.RowSpan="3" BindingContext="{Binding Welcome}" />

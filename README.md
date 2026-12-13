@@ -38,6 +38,9 @@ path, or a one-line prompt to let the assistant set itself up:
   and does a three-way merge (adds new endpoints, updates changed ones, removes deleted ones) while keeping every field you
   edited locally
 - Light / dark / system theme, timeout, redirects, TLS verification, default headers
+- **Update notifications**: a few seconds after start-up the app asks GitHub for the latest release (one anonymous
+  request to `api.github.com`, nothing else is sent) and, when a newer version exists, shows a toast with *Download*
+  (the setup), *What's new* and *Skip this version*. *Help → Check for updates…* checks on demand
 
 ### Keyboard shortcuts
 
@@ -169,7 +172,20 @@ Start-menu shortcut, an optional desktop icon, an optional `.postkid` file assoc
 PATH* (user PATH, or system PATH for all-users installs; removed again on uninstall), and offers to launch the app.
 Running a newer setup upgrades in place. Uninstalling (Settings → Apps) removes the app, shortcuts and association but
 never the workspaces or preferences in `%LOCALAPPDATA%\PostKid`. Keep the `AppId` in `PostKid.iss` unchanged forever.
-Silent install: `PostKid-Setup-1.0-x64.exe /VERYSILENT /CURRENTUSER`.
+Silent install: `PostKid-Setup-1.1.0-x64.exe /VERYSILENT /CURRENTUSER`.
+
+### Publishing a release
+
+Installed apps look for updates in this repository's GitHub Releases, so a release needs a `v<version>` tag that
+matches `ApplicationDisplayVersion` and the setup attached as an asset:
+
+```powershell
+.\installer\build.ps1                                          # version from the .csproj, e.g. 1.1.0
+git tag v1.1.0; git push origin v1.1.0
+gh release create v1.1.0 artifacts\installer\PostKid-Setup-1.1.0-x64.exe --title "PostKid 1.1.0" --notes "..."
+```
+
+Drafts and pre-releases are not offered to users.
 
 ### Logo and icons
 

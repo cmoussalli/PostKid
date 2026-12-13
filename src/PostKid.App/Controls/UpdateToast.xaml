@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- "A new version is available" toast, bottom-right of the main window. BindingContext: UpdateViewModel. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PostKid.App.ViewModels"
+             x:Class="PostKid.App.Controls.UpdateToast"
+             x:DataType="vm:UpdateViewModel"
+             IsVisible="False"
+             HorizontalOptions="End" VerticalOptions="End" Margin="0,0,20,20">
+
+    <Border x:Name="Card" Style="{StaticResource Card}" StrokeShape="RoundRectangle 12" Padding="16,14,10,14" WidthRequest="380">
+        <Border.Shadow>
+            <Shadow Brush="Black" Opacity="0.25" Radius="24" Offset="0,8" />
+        </Border.Shadow>
+        <Grid ColumnDefinitions="36,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12">
+            <!-- Icon -->
+            <Border Grid.RowSpan="2" StrokeShape="RoundRectangle 10" StrokeThickness="0" WidthRequest="36" HeightRequest="36" VerticalOptions="Start"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SelectedLight}, Dark={StaticResource SelectedDark}}">
+                <Label Text="↑" FontSize="18" FontAttributes="Bold" HorizontalOptions="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource AccentDark}}" />
+            </Border>
+
+            <Label Grid.Column="1" Text="{Binding Title}" FontAttributes="Bold" FontSize="14" LineBreakMode="WordWrap" />
+            <Button Grid.Column="2" Text="✕" Command="{Binding DismissCommand}" Style="{StaticResource GhostButton}"
+                    VerticalOptions="Start" Margin="0,-6,0,0" ToolTipProperties.Text="Remind me next time" />
+            <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Subtitle}" Style="{StaticResource Muted}"
+                   LineBreakMode="WordWrap" Margin="0,2,6,0" />
+
+            <HorizontalStackLayout Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Spacing="4" Margin="0,12,0,0">
+                <Button Text="Download" Command="{Binding DownloadCommand}" Style="{StaticResource PrimaryButton}" />
+                <Button Text="What's new" Command="{Binding ReleaseNotesCommand}" Style="{StaticResource GhostButton}" />
+                <Button Text="Skip this version" Command="{Binding SkipCommand}" Style="{StaticResource GhostButton}" />
+            </HorizontalStackLayout>
+        </Grid>
+    </Border>
+</ContentView>

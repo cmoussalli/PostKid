@@ -36,6 +36,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<RequestRunner>();
 
         builder.Services.AddSingleton<WelcomeViewModel>();
+        builder.Services.AddSingleton<UpdateViewModel>();
         builder.Services.AddSingleton<MainViewModel>();
         builder.Services.AddSingleton<MainPage>();
         builder.Services.AddTransient<EnvironmentsViewModel>();

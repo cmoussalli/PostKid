@@ -28,9 +28,10 @@ public sealed partial class MainViewModel : ObservableObject, IRequestTabHost
     private CancellationTokenSource? _statusCts;
     private CancellationTokenSource? _historySearchCts;
 
-    public MainViewModel(WorkspaceService workspace, RequestRunner runner, DialogService dialogs, NavigationService navigation, WelcomeViewModel welcome)
+    public MainViewModel(WorkspaceService workspace, RequestRunner runner, DialogService dialogs, NavigationService navigation, WelcomeViewModel welcome, UpdateViewModel updates)
     {
         Welcome = welcome;
+        Updates = updates;
         _workspace = workspace;
         _runner = runner;
         _dialogs = dialogs;
@@ -66,6 +67,9 @@ public sealed partial class MainViewModel : ObservableObject, IRequestTabHost
 
     /// <summary>The welcome / "connect an AI assistant" dialog.</summary>
     public WelcomeViewModel Welcome { get; }
+
+    /// <summary>"A new version is available" toast and the update check.</summary>
+    public UpdateViewModel Updates { get; }
 
     public ObservableCollection<TreeNodeViewModel> VisibleNodes { get; } = [];
     public ObservableCollection<HistoryGroup> HistoryGroups { get; } = [];
@@ -116,6 +120,8 @@ public sealed partial class MainViewModel : ObservableObject, IRequestTabHost
 
         if (Welcome.ShouldShowOnStartup)
             Welcome.Open();
+
+        _ = Updates.CheckOnStartupAsync();
     }
 
     private async Task ReloadAllAsync()
@@ -1075,11 +1081,13 @@ public sealed partial class MainViewModel : ObservableObject, IRequestTabHost
     {
         const string connect = "Connect Claude or Codex (F1)";
         const string shortcuts = "Keyboard shortcuts";
+        const string updates = "Check for updates…";
         const string about = "About PostKid";
-        switch (await _dialogs.ChooseAsync("Help", connect, shortcuts, about))
+        switch (await _dialogs.ChooseAsync("Help", connect, shortcuts, updates, about))
         {
             case connect: ShowWelcome(); break;
             case shortcuts: await ShowShortcuts(); break;
+            case updates: await Updates.CheckNowCommand.ExecuteAsync(null); break;
             case about: await ShowAbout(); break;
         }
     }
@@ -1103,7 +1111,7 @@ public sealed partial class MainViewModel : ObservableObject, IRequestTabHost
 
     [RelayCommand]
     private Task ShowAbout() => _dialogs.AlertAsync("About PostKid",
-        $"PostKid {AppInfo.Current.VersionString}\nA local-first API client: everything lives in one file you choose.\n\nWorkspace: {_workspace.FilePath}");
+        $"PostKid {UpdateViewModel.CurrentVersion}\nA local-first API client: everything lives in one file you choose.\n\nWorkspace: {_workspace.FilePath}");
 
     // ═════════════════════════════ Workspace file ═════════════════════════════
 

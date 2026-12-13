@@ -12,7 +12,7 @@
     <Product>PostKid</Product>
     <Company>PostKid</Company>
     <Description>PostKid command line and MCP server</Description>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <ApplicationIcon Condition="$([MSBuild]::IsOSPlatform('windows'))">..\PostKid.App\Resources\AppIcon\appicon.ico</ApplicationIcon>
 
     <!-- Published as one self-contained file so it can sit beside the app without sharing (or clashing on) DLLs. -->
