@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Foreground layer of the MAUI icon: the brace face. -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M190 136 C150 136 138 154 138 190 L138 226 C138 248 126 256 104 256 C126 256 138 264 138 286 L138 322 C138 358 150 376 190 376"/>
+    <path d="M322 136 C362 136 374 154 374 190 L374 226 C374 248 386 256 408 256 C386 256 374 264 374 286 L374 322 C374 358 362 376 322 376"/>
+    <path d="M216 296 Q256 330 296 296" stroke-width="26"/>
+  </g>
+  <circle cx="218" cy="232" r="21" fill="#FFFFFF"/>
+  <circle cx="294" cy="232" r="21" fill="#FFFFFF"/>
+  <circle cx="184" cy="300" r="15" fill="#F9A8D4" fill-opacity=".85"/>
+  <circle cx="328" cy="300" r="15" fill="#F9A8D4" fill-opacity=".85"/>
+</svg>

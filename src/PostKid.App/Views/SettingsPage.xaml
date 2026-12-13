@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PostKid.App.ViewModels"
+             x:Class="PostKid.App.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             Title="Settings">
+
+    <ContentPage.Resources>
+        <Style x:Key="SettingRow" TargetType="Grid">
+            <Setter Property="ColumnDefinitions" Value="*,Auto" />
+            <Setter Property="ColumnSpacing" Value="24" />
+            <Setter Property="Padding" Value="18,12" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="56,*">
+        <Grid ColumnDefinitions="Auto,*" Padding="16,0" ColumnSpacing="12"
+              BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+            <Button Text="← Back" Command="{Binding CloseCommand}" Style="{StaticResource GhostButton}" VerticalOptions="Center" />
+            <Label Grid.Column="1" Text="Settings" Style="{StaticResource PageTitle}" />
+        </Grid>
+        <BoxView HeightRequest="1" VerticalOptions="End" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="28,24" Spacing="10" MaximumWidthRequest="900">
+
+                <!-- ───── Workspace file ───── -->
+                <Label Text="WORKSPACE FILE" Style="{StaticResource SectionTitle}" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout>
+                        <VerticalStackLayout Padding="18,14" Spacing="6">
+                            <Label Text="Everything — collections, requests, environments, history and these settings — lives in one SQLite file. Put it wherever you like: a synced folder, a USB drive or a project repository. Nothing is ever sent to a cloud service."
+                                   Style="{StaticResource Muted}" FontSize="13" LineBreakMode="WordWrap" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,8,0,0">
+                                <Border Style="{StaticResource Pill}" Padding="10,6">
+                                    <Label Text="{Binding WorkspacePath}" Style="{StaticResource Mono}" LineBreakMode="MiddleTruncation" />
+                                </Border>
+                                <Label Grid.Column="1" Text="{Binding WorkspaceSize}" Style="{StaticResource Muted}" />
+                            </Grid>
+                            <FlexLayout Wrap="Wrap" Margin="0,8,0,0">
+                                <Button Text="Open…" Command="{Binding OpenWorkspaceCommand}" Margin="0,0,6,6" />
+                                <Button Text="New…" Command="{Binding NewWorkspaceCommand}" Margin="0,0,6,6" />
+                                <Button Text="Move to…" Command="{Binding MoveWorkspaceCommand}" Margin="0,0,6,6" />
+                                <Button Text="Save a backup…" Command="{Binding SaveCopyCommand}" Margin="0,0,6,6" />
+                                <Button Text="Show in folder" Command="{Binding RevealCommand}" Style="{StaticResource GhostButton}" Margin="0,0,6,6" />
+                                <Button Text="Copy path" Command="{Binding CopyPathCommand}" Style="{StaticResource GhostButton}" Margin="0,0,6,6" />
+                            </FlexLayout>
+                            <Label Style="{StaticResource Muted}" FontSize="11">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="Default location: " />
+                                        <Span Text="{Binding DefaultLocation}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                        </VerticalStackLayout>
+
+                        <BoxView HeightRequest="1" />
+                        <VerticalStackLayout Padding="18,12" Spacing="4">
+                            <Label Text="Recent workspaces" FontAttributes="Bold" />
+                            <Label Text="None yet." Style="{StaticResource Muted}" IsVisible="{Binding Recent.Count, Converter={StaticResource Equals}, ConverterParameter=0}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Recent}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:RecentWorkspaceItem">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Padding="0,4">
+                                            <VerticalStackLayout>
+                                                <Label Text="{Binding Name}" FontSize="13" />
+                                                <Label Text="{Binding Folder}" Style="{StaticResource Muted}" FontSize="11" LineBreakMode="MiddleTruncation" />
+                                            </VerticalStackLayout>
+                                            <Button Grid.Column="1" Text="Open" Command="{Binding OpenCommand}" IsEnabled="{Binding Exists}" />
+                                            <Button Grid.Column="2" Text="Forget" Command="{Binding ForgetCommand}" Style="{StaticResource GhostButton}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ───── Appearance ───── -->
+                <Label Text="APPEARANCE" Style="{StaticResource SectionTitle}" Margin="0,16,0,0" />
+                <Border Style="{StaticResource Card}">
+                    <Grid Style="{StaticResource SettingRow}">
+                        <VerticalStackLayout>
+                            <Label Text="Theme" FontAttributes="Bold" />
+                            <Label Text="Light, dark, or follow the operating system." Style="{StaticResource Muted}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Style="{StaticResource InputShell}" WidthRequest="180" VerticalOptions="Center">
+                            <Picker ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- ───── Requests ───── -->
+                <Label Text="REQUESTS" Style="{StaticResource SectionTitle}" Margin="0,16,0,0" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout>
+                        <Grid Style="{StaticResource SettingRow}">
+                            <VerticalStackLayout>
+                                <Label Text="Timeout (seconds)" FontAttributes="Bold" />
+                                <Label Text="0 waits forever." Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" Style="{StaticResource InputShell}" WidthRequest="100" VerticalOptions="Center">
+                                <Entry Text="{Binding TimeoutSeconds}" Keyboard="Numeric" HorizontalTextAlignment="End" />
+                            </Border>
+                        </Grid>
+                        <BoxView HeightRequest="1" />
+                        <Grid Style="{StaticResource SettingRow}">
+                            <VerticalStackLayout>
+                                <Label Text="Follow redirects" FontAttributes="Bold" />
+                                <Label Text="Automatically follow 3xx responses (up to 10 hops)." Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1" IsToggled="{Binding FollowRedirects}" VerticalOptions="Center" />
+                        </Grid>
+                        <BoxView HeightRequest="1" />
+                        <Grid Style="{StaticResource SettingRow}">
+                            <VerticalStackLayout>
+                                <Label Text="Verify TLS certificates" FontAttributes="Bold" />
+                                <Label Text="Turn off to call servers with self-signed certificates (local development)." Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1" IsToggled="{Binding VerifySsl}" VerticalOptions="Center" />
+                        </Grid>
+                        <BoxView HeightRequest="1" />
+                        <Grid Style="{StaticResource SettingRow}">
+                            <VerticalStackLayout>
+                                <Label Text="Send default headers" FontAttributes="Bold" />
+                                <Label Text="Adds User-Agent: PostKid/1.0 and Accept: */* when a request doesn't set them." Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1" IsToggled="{Binding AddDefaultHeaders}" VerticalOptions="Center" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ───── History ───── -->
+                <Label Text="HISTORY" Style="{StaticResource SectionTitle}" Margin="0,16,0,0" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout>
+                        <Grid Style="{StaticResource SettingRow}">
+                            <VerticalStackLayout>
+                                <Label Text="Entries to keep" FontAttributes="Bold" />
+                                <Label Text="Older entries are pruned automatically. 0 keeps everything." Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" Style="{StaticResource InputShell}" WidthRequest="100" VerticalOptions="Center">
+                                <Entry Text="{Binding HistoryLimit}" Keyboard="Numeric" HorizontalTextAlignment="End" />
+                            </Border>
+                        </Grid>
+                        <BoxView HeightRequest="1" />
+                        <Grid Style="{StaticResource SettingRow}">
+                            <VerticalStackLayout>
+                                <Label Text="Store response bodies" FontAttributes="Bold" />
+                                <Label Text="Lets you reopen past responses. Turn off to keep the file small." Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1" IsToggled="{Binding SaveResponses}" VerticalOptions="Center" />
+                        </Grid>
+                        <BoxView HeightRequest="1" />
+                        <Grid Style="{StaticResource SettingRow}">
+                            <VerticalStackLayout>
+                                <Label Text="Max stored body size (KB)" FontAttributes="Bold" />
+                                <Label Text="Larger responses are truncated in history (the live response is always complete)." Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" Style="{StaticResource InputShell}" WidthRequest="100" VerticalOptions="Center">
+                                <Entry Text="{Binding MaxBodyKb}" Keyboard="Numeric" HorizontalTextAlignment="End" />
+                            </Border>
+                        </Grid>
+                        <BoxView HeightRequest="1" />
+                        <Grid Style="{StaticResource SettingRow}">
+                            <VerticalStackLayout>
+                                <Label Text="Clear history" FontAttributes="Bold" />
+                                <Label Text="Deletes all history entries and compacts the file." Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="Clear…" Command="{Binding ClearHistoryCommand}" Style="{StaticResource DangerButton}" VerticalOptions="Center" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Hinted master for 16-24 px: deeper gradient, heavier strokes, no cheeks. -->
+  <defs>
+    <linearGradient id="pkbgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818CF8"/><stop offset="1" stop-color="#4338CA"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="url(#pkbgs)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="50" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M186 124 C142 124 130 144 130 184 L130 222 C130 246 118 256 92 256 C118 256 130 266 130 290 L130 328 C130 368 142 388 186 388"/>
+    <path d="M326 124 C370 124 382 144 382 184 L382 222 C382 246 394 256 420 256 C394 256 382 266 382 290 L382 328 C382 368 370 388 326 388"/>
+    <path d="M214 300 Q256 336 298 300" stroke-width="36"/>
+  </g>
+  <circle cx="216" cy="228" r="27" fill="#FFFFFF"/>
+  <circle cx="296" cy="228" r="27" fill="#FFFFFF"/>
+</svg>

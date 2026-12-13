@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PostKid.App.ViewModels"
+             x:Class="PostKid.App.Controls.AuthEditor"
+             x:DataType="vm:AuthEditorViewModel">
+
+    <Grid ColumnDefinitions="240,24,*" RowDefinitions="Auto">
+        <!-- Type -->
+        <VerticalStackLayout Spacing="6">
+            <Label Text="AUTH TYPE" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource InputShell}">
+                <Picker ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding SelectedType}" />
+            </Border>
+            <Label Text="Values support {{variables}}." Style="{StaticResource Muted}" Margin="0,4,0,0" />
+        </VerticalStackLayout>
+
+        <!-- Fields -->
+        <VerticalStackLayout Grid.Column="2" Spacing="10">
+            <Label Text="{Binding Summary}" Style="{StaticResource Muted}" FontSize="13"
+                   IsVisible="{Binding Summary, Converter={StaticResource NotEmpty}}" Margin="0,22,0,0" />
+
+            <VerticalStackLayout Spacing="6" IsVisible="{Binding IsBearer}">
+                <Label Text="TOKEN" Style="{StaticResource SectionTitle}" />
+                <Border Style="{StaticResource InputShell}">
+                    <Entry Text="{Binding BearerToken}" Placeholder="Token or {{variable}}" FontFamily="{StaticResource MonoFont}" />
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6" IsVisible="{Binding IsBasic}">
+                <Label Text="USERNAME" Style="{StaticResource SectionTitle}" />
+                <Border Style="{StaticResource InputShell}">
+                    <Entry Text="{Binding Username}" Placeholder="Username" />
+                </Border>
+                <Label Text="PASSWORD" Style="{StaticResource SectionTitle}" Margin="0,6,0,0" />
+                <Border Style="{StaticResource InputShell}">
+                    <Entry Text="{Binding Password}" Placeholder="Password" IsPassword="True" />
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6" IsVisible="{Binding IsApiKey}">
+                <Label Text="KEY" Style="{StaticResource SectionTitle}" />
+                <Border Style="{StaticResource InputShell}">
+                    <Entry Text="{Binding ApiKeyName}" Placeholder="X-API-Key" />
+                </Border>
+                <Label Text="VALUE" Style="{StaticResource SectionTitle}" Margin="0,6,0,0" />
+                <Border Style="{StaticResource InputShell}">
+                    <Entry Text="{Binding ApiKeyValue}" Placeholder="Value or {{variable}}" FontFamily="{StaticResource MonoFont}" />
+                </Border>
+                <Label Text="ADD TO" Style="{StaticResource SectionTitle}" Margin="0,6,0,0" />
+                <Border Style="{StaticResource InputShell}" HorizontalOptions="Start" WidthRequest="200">
+                    <Picker ItemsSource="{Binding LocationOptions}" SelectedItem="{Binding SelectedLocation}" />
+                </Border>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </Grid>
+</ContentView>

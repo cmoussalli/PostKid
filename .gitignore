@@ -424,3 +424,15 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+## ── PostKid ──
+
+# OS-generated files
+.DS_Store
+
+# Publish output and the generated setup (installer/build.ps1)
+artifacts/
+
+# Local workspaces and the app crash log
+*.postkid
+crash.log

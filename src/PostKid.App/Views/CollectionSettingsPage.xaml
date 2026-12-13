@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PostKid.App.ViewModels"
+             xmlns:controls="clr-namespace:PostKid.App.Controls"
+             x:Class="PostKid.App.Views.CollectionSettingsPage"
+             x:DataType="vm:CollectionSettingsViewModel"
+             Title="Collection settings">
+
+    <Grid RowDefinitions="56,Auto,*">
+        <Grid ColumnDefinitions="Auto,*,Auto" Padding="16,0" ColumnSpacing="12"
+              BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+            <Button Text="← Cancel" Command="{Binding CancelCommand}" Style="{StaticResource GhostButton}" VerticalOptions="Center" />
+            <Label Grid.Column="1" Text="{Binding Name}" Style="{StaticResource PageTitle}" LineBreakMode="TailTruncation" />
+            <Button Grid.Column="2" Text="Save" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" VerticalOptions="Center" />
+        </Grid>
+        <BoxView HeightRequest="1" VerticalOptions="End" />
+
+        <HorizontalStackLayout Grid.Row="1" Padding="18,4,18,0"
+                               BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+            <controls:SegmentButton Text="Overview" Key="Overview" SelectedKey="{Binding Section}" Command="{Binding SelectSectionCommand}" />
+            <controls:SegmentButton Text="Authorization" Key="Auth" SelectedKey="{Binding Section}" Command="{Binding SelectSectionCommand}" />
+            <controls:SegmentButton Text="Variables" Key="Variables" Badge="{Binding Variables.CountBadge}" SelectedKey="{Binding Section}" Command="{Binding SelectSectionCommand}" />
+        </HorizontalStackLayout>
+
+        <ScrollView Grid.Row="2">
+            <Grid Padding="28,20" MaximumWidthRequest="1000">
+                <VerticalStackLayout Spacing="8" IsVisible="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=Overview}">
+                    <Label Text="NAME" Style="{StaticResource SectionTitle}" />
+                    <Border Style="{StaticResource InputShell}">
+                        <Entry Text="{Binding Name}" />
+                    </Border>
+                    <Label Text="DESCRIPTION" Style="{StaticResource SectionTitle}" Margin="0,10,0,0" />
+                    <Border Style="{StaticResource Card}" Padding="6,2" HeightRequest="220">
+                        <Editor Text="{Binding Description}" Placeholder="What is this collection for?" FontFamily="{x:Null}" AutoSize="Disabled" />
+                    </Border>
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding HasSource}" Margin="0,10,0,0">
+                        <Label Text="OPENAPI SOURCE" Style="{StaticResource SectionTitle}" />
+                        <Border Style="{StaticResource InputShell}">
+                            <Entry Text="{Binding SourceUrl}" Placeholder="https://api.example.com/openapi.json" />
+                        </Border>
+                        <Label Text="{Binding SourceInfo}" Style="{StaticResource Muted}" FontSize="12" />
+                        <Label Text="Right-click the collection → Update from OpenAPI… to pull changes. Fields you edited locally are kept."
+                               Style="{StaticResource Muted}" FontSize="12" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=Auth}">
+                    <Label Text="Requests set to “Inherit from collection” use this authorization." Style="{StaticResource Muted}" FontSize="13" />
+                    <controls:AuthEditor BindingContext="{Binding Auth}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=Variables}">
+                    <Label Text="Collection variables apply to every request in this collection. The active environment overrides them." Style="{StaticResource Muted}" FontSize="13" />
+                    <controls:KeyValueEditor BindingContext="{Binding Variables}" />
+                </VerticalStackLayout>
+            </Grid>
+        </ScrollView>
+    </Grid>
+</ContentPage>

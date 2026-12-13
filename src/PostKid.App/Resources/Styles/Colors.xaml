@@ -1,0 +1,67 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Brand -->
+    <Color x:Key="Accent">#4F46E5</Color>
+    <Color x:Key="AccentDark">#818CF8</Color>
+    <Color x:Key="AccentHover">#4338CA</Color>
+    <Color x:Key="OnAccent">#FFFFFF</Color>
+
+    <!-- Light theme -->
+    <Color x:Key="BgLight">#F6F6F8</Color>
+    <Color x:Key="SurfaceLight">#FFFFFF</Color>
+    <Color x:Key="SurfaceAltLight">#F1F1F4</Color>
+    <Color x:Key="HoverLight">#ECECF1</Color>
+    <Color x:Key="SelectedLight">#E6E5FB</Color>
+    <Color x:Key="BorderLight">#E2E2E8</Color>
+    <Color x:Key="TextLight">#18181B</Color>
+    <Color x:Key="TextMutedLight">#6B6B76</Color>
+    <Color x:Key="TextFaintLight">#A1A1AA</Color>
+
+    <!-- Dark theme -->
+    <Color x:Key="BgDark">#0E0E11</Color>
+    <Color x:Key="SurfaceDark">#17171B</Color>
+    <Color x:Key="SurfaceAltDark">#1F1F25</Color>
+    <Color x:Key="HoverDark">#26262D</Color>
+    <Color x:Key="SelectedDark">#2A2950</Color>
+    <Color x:Key="BorderDark">#2A2A31</Color>
+    <Color x:Key="TextDark">#F4F4F5</Color>
+    <Color x:Key="TextMutedDark">#A1A1AA</Color>
+    <Color x:Key="TextFaintDark">#62626B</Color>
+
+    <!-- Semantic -->
+    <Color x:Key="Success">#16A34A</Color>
+    <Color x:Key="Warning">#D97706</Color>
+    <Color x:Key="Danger">#DC2626</Color>
+    <Color x:Key="Info">#2563EB</Color>
+
+    <!-- Syntax colouring (CodeEditor) -->
+    <Color x:Key="SyntaxKeyLight">#6D28D9</Color>
+    <Color x:Key="SyntaxStringLight">#047857</Color>
+    <Color x:Key="SyntaxNumberLight">#C2410C</Color>
+    <Color x:Key="SyntaxLiteralLight">#2563EB</Color>
+    <Color x:Key="SyntaxPunctuationLight">#6B6B76</Color>
+    <Color x:Key="SyntaxVariableLight">#DB2777</Color>
+    <Color x:Key="SyntaxCommentLight">#A1A1AA</Color>
+
+    <Color x:Key="SyntaxKeyDark">#C4B5FD</Color>
+    <Color x:Key="SyntaxStringDark">#6EE7B7</Color>
+    <Color x:Key="SyntaxNumberDark">#FDBA74</Color>
+    <Color x:Key="SyntaxLiteralDark">#93C5FD</Color>
+    <Color x:Key="SyntaxPunctuationDark">#A1A1AA</Color>
+    <Color x:Key="SyntaxVariableDark">#F472B6</Color>
+    <Color x:Key="SyntaxCommentDark">#62626B</Color>
+
+    <!-- Required by MAUI defaults -->
+    <Color x:Key="Primary">#4F46E5</Color>
+    <Color x:Key="White">White</Color>
+    <Color x:Key="Black">Black</Color>
+
+    <OnPlatform x:Key="MonoFont" x:TypeArguments="x:String">
+        <On Platform="WinUI" Value="Cascadia Mono, Consolas" />
+        <On Platform="MacCatalyst, iOS" Value="Menlo" />
+    </OnPlatform>
+
+</ResourceDictionary>

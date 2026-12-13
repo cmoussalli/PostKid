@@ -1,0 +1,546 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PostKid.App.ViewModels"
+             xmlns:controls="clr-namespace:PostKid.App.Controls"
+             xmlns:models="clr-namespace:PostKid.Core.Models;assembly=PostKid.Core"
+             x:Class="PostKid.App.Views.MainPage"
+             x:DataType="vm:MainViewModel"
+             Title="PostKid">
+
+    <!-- Desktop menu bar: gives every important action a keyboard shortcut. -->
+    <ContentPage.MenuBarItems>
+        <MenuBarItem Text="File">
+            <MenuFlyoutItem Text="New request" Command="{Binding NewRequestCommand}">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl" Key="N" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="New collection…" Command="{Binding NewCollectionCommand}">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl,Shift" Key="N" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="Import Postman file…" Command="{Binding ImportCommand}">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl" Key="I" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="Import OpenAPI from URL…" Command="{Binding ImportOpenApiCommand}">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl,Shift" Key="I" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem Text="Open workspace…" Command="{Binding OpenWorkspaceCommand}">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl" Key="O" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="New workspace…" Command="{Binding NewWorkspaceCommand}" />
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem Text="Settings…" Command="{Binding OpenSettingsCommand}" />
+        </MenuBarItem>
+        <MenuBarItem Text="Request">
+            <MenuFlyoutItem Text="Send" Command="{Binding SendCurrentCommand}">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl" Key="Enter" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="Save" Command="{Binding SaveCurrentCommand}">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl" Key="S" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="Close tab" Command="{Binding CloseTabCommand}">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl" Key="W" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="Next tab" Command="{Binding NextTabCommand}">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl" Key="Tab" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+        </MenuBarItem>
+        <MenuBarItem Text="View">
+            <MenuFlyoutItem Text="Collections" Command="{Binding SelectSidebarCommand}" CommandParameter="Collections">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl" Key="D1" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="History" Command="{Binding SelectSidebarCommand}" CommandParameter="History">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl" Key="D2" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="Environments…" Command="{Binding OpenEnvironmentsCommand}">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Ctrl" Key="E" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+        </MenuBarItem>
+        <MenuBarItem Text="Help">
+            <MenuFlyoutItem Text="Connect Claude or Codex…" Command="{Binding ShowWelcomeCommand}">
+                <MenuFlyoutItem.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="F1" />
+                </MenuFlyoutItem.KeyboardAccelerators>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="Keyboard shortcuts" Command="{Binding ShowShortcutsCommand}" />
+            <MenuFlyoutItem Text="About PostKid" Command="{Binding ShowAboutCommand}" />
+        </MenuBarItem>
+    </ContentPage.MenuBarItems>
+
+    <Grid RowDefinitions="48,*,26">
+
+        <!-- ═════════════ Top bar ═════════════ -->
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="8" Padding="14,0"
+              BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                <Image Source="logo.png" WidthRequest="24" HeightRequest="24" VerticalOptions="Center" />
+                <Label Text="PostKid" FontAttributes="Bold" FontSize="15" />
+            </HorizontalStackLayout>
+
+            <Button Grid.Column="1" Text="{Binding WorkspaceName, StringFormat='{0}  ▾'}" Command="{Binding WorkspaceMenuCommand}"
+                    Style="{StaticResource GhostButton}" Margin="12,0,0,0" VerticalOptions="Center"
+                    ToolTipProperties.Text="{Binding WorkspacePath}" />
+
+            <Label Grid.Column="3" Text="ENV" Style="{StaticResource SectionTitle}" />
+            <Border Grid.Column="4" Style="{StaticResource InputShell}" WidthRequest="220" VerticalOptions="Center">
+                <Picker ItemsSource="{Binding Environments}" SelectedItem="{Binding SelectedEnvironment}" />
+            </Border>
+            <HorizontalStackLayout Grid.Column="5" Spacing="2" VerticalOptions="Center">
+                <Button Text="Environments" Command="{Binding OpenEnvironmentsCommand}" Style="{StaticResource GhostButton}"
+                        ToolTipProperties.Text="Manage environments (Ctrl+E)" />
+                <Button Text="Settings" Command="{Binding OpenSettingsCommand}" Style="{StaticResource GhostButton}"
+                        ToolTipProperties.Text="Settings and workspace file" />
+                <Button Text="Help" Command="{Binding HelpMenuCommand}" Style="{StaticResource GhostButton}"
+                        ToolTipProperties.Text="Connect Claude or Codex (F1), keyboard shortcuts, about" />
+            </HorizontalStackLayout>
+        </Grid>
+        <BoxView Grid.Row="0" HeightRequest="1" VerticalOptions="End" />
+
+        <!-- ═════════════ Body ═════════════ -->
+        <Grid Grid.Row="1" ColumnDefinitions="290,1,*">
+
+            <!-- ───── Sidebar ───── -->
+            <Grid RowDefinitions="Auto,Auto,*" BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                <HorizontalStackLayout Padding="6,4,6,0">
+                    <controls:SegmentButton Text="Collections" Key="Collections" SelectedKey="{Binding SidebarSection}" Command="{Binding SelectSidebarCommand}" />
+                    <controls:SegmentButton Text="History" Key="History" SelectedKey="{Binding SidebarSection}" Command="{Binding SelectSidebarCommand}" />
+                </HorizontalStackLayout>
+
+                <!-- Collections toolbar -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Padding="10,8" IsVisible="{Binding IsCollectionsSection}">
+                    <Border Style="{StaticResource InputShell}">
+                        <Entry Text="{Binding SearchText}" Placeholder="Search requests" ClearButtonVisibility="WhileEditing" />
+                    </Border>
+                    <Button Grid.Column="1" Text="＋" Command="{Binding NewCollectionCommand}" Style="{StaticResource GhostButton}"
+                            FontSize="15" ToolTipProperties.Text="New collection (Ctrl+Shift+N)" />
+                    <Button Grid.Column="2" Text="Import" Command="{Binding ImportMenuCommand}" Style="{StaticResource GhostButton}"
+                            ToolTipProperties.Text="Import a Postman file (Ctrl+I) or an OpenAPI document from a URL (Ctrl+Shift+I)" />
+                </Grid>
+
+                <!-- History toolbar -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="4" Padding="10,8" IsVisible="{Binding IsHistorySection}">
+                    <Border Style="{StaticResource InputShell}">
+                        <Entry Text="{Binding HistorySearchText}" Placeholder="Filter history by URL" ClearButtonVisibility="WhileEditing" />
+                    </Border>
+                    <Button Grid.Column="1" Text="Clear" Command="{Binding ClearHistoryCommand}" Style="{StaticResource GhostButton}"
+                            ToolTipProperties.Text="Clear all history" />
+                </Grid>
+
+                <!-- Collections tree -->
+                <Grid Grid.Row="2" IsVisible="{Binding IsCollectionsSection}">
+                    <CollectionView ItemsSource="{Binding VisibleNodes}" SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TreeNodeViewModel">
+                                <Grid Padding="{Binding Indent}" HeightRequest="30" ColumnDefinitions="14,Auto,*,Auto" ColumnSpacing="6"
+                                      Margin="6,0" BackgroundColor="{Binding RowState, Converter={StaticResource RowBackground}}">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding ActivateCommand}" />
+                                        <PointerGestureRecognizer PointerEnteredCommand="{Binding SetHoverCommand}" PointerEnteredCommandParameter="True"
+                                                                  PointerExitedCommand="{Binding SetHoverCommand}" PointerExitedCommandParameter="False" />
+                                    </Grid.GestureRecognizers>
+                                    <FlyoutBase.ContextFlyout>
+                                        <MenuFlyout>
+                                            <MenuFlyoutItem Text="Add request" Command="{Binding AddRequestCommand}" />
+                                            <MenuFlyoutItem Text="Add folder" Command="{Binding AddFolderCommand}" />
+                                            <MenuFlyoutSeparator />
+                                            <MenuFlyoutItem Text="Rename…" Command="{Binding RenameCommand}" />
+                                            <MenuFlyoutItem Text="Duplicate" Command="{Binding DuplicateCommand}" />
+                                            <MenuFlyoutItem Text="Move up" Command="{Binding MoveUpCommand}" />
+                                            <MenuFlyoutItem Text="Move down" Command="{Binding MoveDownCommand}" />
+                                            <MenuFlyoutSeparator />
+                                            <MenuFlyoutItem Text="Collection settings…" Command="{Binding EditCollectionCommand}" />
+                                            <MenuFlyoutItem Text="Update from OpenAPI…" Command="{Binding SyncSourceCommand}" />
+                                            <MenuFlyoutItem Text="Export collection (Postman v2.1)…" Command="{Binding ExportCommand}" />
+                                            <MenuFlyoutSeparator />
+                                            <MenuFlyoutItem Text="Delete" Command="{Binding DeleteCommand}" />
+                                        </MenuFlyout>
+                                    </FlyoutBase.ContextFlyout>
+
+                                    <Label Text="{Binding ExpanderGlyph}" Style="{StaticResource Muted}" FontSize="11" HorizontalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding MethodShort}" FontSize="10" FontAttributes="Bold" WidthRequest="38"
+                                           TextColor="{Binding Method, Converter={StaticResource MethodColor}}" IsVisible="{Binding IsRequest}" />
+                                    <Label Grid.Column="1" Text="{Binding FolderGlyph}" Style="{StaticResource Muted}" FontSize="12"
+                                           IsVisible="{Binding IsContainer}" />
+                                    <Label Grid.Column="2" Text="{Binding Name}" LineBreakMode="TailTruncation" FontSize="13">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsCollection}" Value="True">
+                                                <Setter Property="FontAttributes" Value="Bold" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Button Grid.Column="3" Text="⋯" Style="{StaticResource GhostButton}" Padding="4,0" MinimumHeightRequest="22"
+                                            Command="{Binding AddRequestCommand}" IsVisible="{Binding ShowAddButton}"
+                                            ToolTipProperties.Text="Add a request here (right-click for more)" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <VerticalStackLayout IsVisible="{Binding HasNoCollections}" VerticalOptions="Start" Padding="20,30" Spacing="10">
+                        <Label Text="No collections yet" FontAttributes="Bold" HorizontalOptions="Center" />
+                        <Label Text="Group your requests into collections, import an existing Postman export, or generate one from an OpenAPI document."
+                               Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+                        <Button Text="Create collection" Command="{Binding NewCollectionCommand}" Style="{StaticResource PrimaryButton}" HorizontalOptions="Center" Margin="0,6,0,0" />
+                        <Button Text="Import from Postman" Command="{Binding ImportCommand}" HorizontalOptions="Center" />
+                        <Button Text="Import OpenAPI from URL" Command="{Binding ImportOpenApiCommand}" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- History list -->
+                <Grid Grid.Row="2" IsVisible="{Binding IsHistorySection}">
+                    <CollectionView ItemsSource="{Binding HistoryGroups}" IsGrouped="True" SelectionMode="None">
+                        <CollectionView.GroupHeaderTemplate>
+                            <DataTemplate x:DataType="vm:HistoryGroup">
+                                <Label Text="{Binding Title}" Style="{StaticResource SectionTitle}" Padding="16,12,16,4" />
+                            </DataTemplate>
+                        </CollectionView.GroupHeaderTemplate>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:HistoryItemViewModel">
+                                <Grid ColumnDefinitions="44,*,Auto" RowDefinitions="Auto,Auto" Padding="12,5" Margin="6,0" ColumnSpacing="6"
+                                      BackgroundColor="{Binding RowState, Converter={StaticResource RowBackground}}">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding OpenCommand}" />
+                                        <PointerGestureRecognizer PointerEnteredCommand="{Binding SetHoverCommand}" PointerEnteredCommandParameter="True"
+                                                                  PointerExitedCommand="{Binding SetHoverCommand}" PointerExitedCommandParameter="False" />
+                                    </Grid.GestureRecognizers>
+                                    <FlyoutBase.ContextFlyout>
+                                        <MenuFlyout>
+                                            <MenuFlyoutItem Text="Open" Command="{Binding OpenCommand}" />
+                                            <MenuFlyoutItem Text="Delete" Command="{Binding DeleteCommand}" />
+                                        </MenuFlyout>
+                                    </FlyoutBase.ContextFlyout>
+                                    <Label Text="{Binding Method}" FontSize="10" FontAttributes="Bold"
+                                           TextColor="{Binding Method, Converter={StaticResource MethodColor}}" />
+                                    <Label Grid.Column="1" Text="{Binding ShortUrl}" LineBreakMode="MiddleTruncation" FontSize="12" />
+                                    <Label Grid.Column="2" Text="{Binding StatusLabel}" TextColor="{Binding StatusColor}" FontSize="11" FontAttributes="Bold" />
+                                    <Label Grid.Row="1" Grid.Column="1" Style="{StaticResource Muted}" FontSize="11">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding TimeLabel}" />
+                                                <Span Text="  ·  " />
+                                                <Span Text="{Binding Details}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                    <Label IsVisible="{Binding HasNoHistory}" Text="Requests you send show up here."
+                           Style="{StaticResource Muted}" HorizontalOptions="Center" VerticalOptions="Start" Margin="0,40,0,0" />
+                </Grid>
+            </Grid>
+
+            <BoxView Grid.Column="1" WidthRequest="1" />
+
+            <!-- ───── Workbench ───── -->
+            <Grid Grid.Column="2" RowDefinitions="38,*">
+
+                <!-- Tab strip -->
+                <Grid ColumnDefinitions="*,Auto" BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                        <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Tabs}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:RequestTabViewModel">
+                                    <Grid ColumnDefinitions="Auto,Auto,22" ColumnSpacing="6" Padding="12,0,4,0" HeightRequest="38"
+                                          MinimumWidthRequest="120" MaximumWidthRequest="240">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding ActivateCommand}" />
+                                            <TapGestureRecognizer Buttons="Secondary"
+                                                                  Command="{Binding CloseCommand}" />
+                                            <PointerGestureRecognizer PointerEnteredCommand="{Binding SetHoverCommand}" PointerEnteredCommandParameter="True"
+                                                                      PointerExitedCommand="{Binding SetHoverCommand}" PointerExitedCommandParameter="False" />
+                                        </Grid.GestureRecognizers>
+                                        <Grid.Triggers>
+                                            <DataTrigger TargetType="Grid" Binding="{Binding IsHovered}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource HoverLight}, Dark={StaticResource HoverDark}}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Grid" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BgLight}, Dark={StaticResource BgDark}}" />
+                                            </DataTrigger>
+                                        </Grid.Triggers>
+                                        <Label Text="{Binding Method}" FontSize="10" FontAttributes="Bold"
+                                               TextColor="{Binding Method, Converter={StaticResource MethodColor}}" />
+                                        <Label Grid.Column="1" Text="{Binding Title}" FontSize="12" LineBreakMode="TailTruncation" MaximumWidthRequest="160" />
+                                        <Label Grid.Column="2" Text="●" FontSize="9" HorizontalOptions="Center"
+                                               TextColor="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource AccentDark}}"
+                                               IsVisible="{Binding IsDirty}" />
+                                        <Button Grid.Column="2" Text="✕" FontSize="10" Style="{StaticResource GhostButton}" Padding="0"
+                                                MinimumWidthRequest="20" MinimumHeightRequest="20" WidthRequest="20" HeightRequest="20"
+                                                Command="{Binding CloseCommand}" IsVisible="{Binding IsHovered}" />
+                                        <BoxView Grid.ColumnSpan="3" HeightRequest="2" VerticalOptions="Start" Color="Transparent">
+                                            <BoxView.Triggers>
+                                                <DataTrigger TargetType="BoxView" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Accent}, Dark={StaticResource AccentDark}}" />
+                                                </DataTrigger>
+                                            </BoxView.Triggers>
+                                        </BoxView>
+                                        <BoxView Grid.ColumnSpan="3" WidthRequest="1" HorizontalOptions="End" Margin="0,0,-4,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+                    <Button Grid.Column="1" Text="＋" FontSize="15" Command="{Binding NewRequestCommand}" Style="{StaticResource GhostButton}"
+                            Margin="4,0" VerticalOptions="Center" ToolTipProperties.Text="New request (Ctrl+N)" />
+                    <BoxView Grid.ColumnSpan="2" HeightRequest="1" VerticalOptions="End" />
+                </Grid>
+
+                <!-- Empty state -->
+                <VerticalStackLayout Grid.Row="1" IsVisible="{Binding HasNoTabs}" VerticalOptions="Center" HorizontalOptions="Center" Spacing="10">
+                    <Label Text="Let's send something" FontSize="22" FontAttributes="Bold" HorizontalOptions="Center" />
+                    <Label Text="Open a request from the sidebar or start a fresh one." Style="{StaticResource Muted}" FontSize="13" HorizontalOptions="Center" />
+                    <Button Text="New request" Command="{Binding NewRequestCommand}" Style="{StaticResource PrimaryButton}" HorizontalOptions="Center" Margin="0,10,0,0" />
+                    <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="18" RowSpacing="6" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,24,0,0" HorizontalOptions="Center">
+                        <Label Text="Ctrl + N" Style="{StaticResource Mono}" HorizontalOptions="End" />
+                        <Label Grid.Column="1" Text="New request" Style="{StaticResource Muted}" />
+                        <Label Grid.Row="1" Text="Ctrl + Enter" Style="{StaticResource Mono}" HorizontalOptions="End" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="Send" Style="{StaticResource Muted}" />
+                        <Label Grid.Row="2" Text="Ctrl + S" Style="{StaticResource Mono}" HorizontalOptions="End" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="Save to a collection" Style="{StaticResource Muted}" />
+                        <Label Grid.Row="3" Text="Ctrl + E" Style="{StaticResource Mono}" HorizontalOptions="End" />
+                        <Label Grid.Row="3" Grid.Column="1" Text="Environments" Style="{StaticResource Muted}" />
+                    </Grid>
+                </VerticalStackLayout>
+
+                <!-- Request / response editor for the selected tab -->
+                <Grid Grid.Row="1" IsVisible="{Binding HasTabs}">
+                <Grid BindingContext="{Binding SelectedTab}" x:DataType="vm:RequestTabViewModel"
+                      RowDefinitions="Auto,Auto,Auto,5*,1,6*" Padding="16,10,16,0">
+
+                    <!-- Name + actions -->
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                        <Entry Text="{Binding Name}" FontSize="15" FontAttributes="Bold" Placeholder="Request name" Margin="-4,0,0,0" />
+                        <Button Grid.Column="1" Text="Copy as cURL" Command="{Binding CopyAsCurlCommand}" Style="{StaticResource GhostButton}" />
+                        <Button Grid.Column="2" Text="Save" Command="{Binding SaveCommand}" ToolTipProperties.Text="Save (Ctrl+S)" />
+                    </Grid>
+
+                    <!-- URL bar -->
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,8,0,0">
+                        <Border Style="{StaticResource InputShell}" Padding="0">
+                            <Grid ColumnDefinitions="110,1,*">
+                                <Picker ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" FontAttributes="Bold" Margin="6,0,0,0"
+                                        TextColor="{Binding Method, Converter={StaticResource MethodColor}}" />
+                                <BoxView Grid.Column="1" WidthRequest="1" Margin="0,6" />
+                                <Entry Grid.Column="2" AutomationId="UrlEntry" Text="{Binding Url}" Placeholder="Enter a URL, e.g. https://api.example.com/users?page=1"
+                                       FontFamily="{StaticResource MonoFont}" FontSize="13" Margin="6,0" ReturnCommand="{Binding SendCommand}" />
+                            </Grid>
+                        </Border>
+                        <Button Grid.Column="1" AutomationId="SendButton" Text="Send" Command="{Binding SendCommand}" Style="{StaticResource PrimaryButton}" WidthRequest="96">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsSending}" Value="True">
+                                    <Setter Property="Text" Value="Cancel" />
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Danger}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </Grid>
+
+                    <!-- Request sections -->
+                    <HorizontalStackLayout Grid.Row="2" Margin="-10,6,0,0">
+                        <controls:SegmentButton Text="Params" Key="Params" Badge="{Binding Params.CountBadge}" SelectedKey="{Binding EditorSection}" Command="{Binding SelectEditorSectionCommand}" />
+                        <controls:SegmentButton Text="Headers" Key="Headers" Badge="{Binding Headers.CountBadge}" SelectedKey="{Binding EditorSection}" Command="{Binding SelectEditorSectionCommand}" />
+                        <controls:SegmentButton Text="Body" Key="Body" Badge="{Binding BodyBadge}" SelectedKey="{Binding EditorSection}" Command="{Binding SelectEditorSectionCommand}" />
+                        <controls:SegmentButton Text="Auth" Key="Auth" SelectedKey="{Binding EditorSection}" Command="{Binding SelectEditorSectionCommand}" />
+                        <controls:SegmentButton Text="Notes" Key="Notes" SelectedKey="{Binding EditorSection}" Command="{Binding SelectEditorSectionCommand}" />
+                    </HorizontalStackLayout>
+
+                    <Grid Grid.Row="3" Padding="0,10,0,10">
+                        <!-- Params -->
+                        <ScrollView IsVisible="{Binding EditorSection, Converter={StaticResource Equals}, ConverterParameter=Params}">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Query parameters stay in sync with the URL. Untick a row to keep it without sending it." Style="{StaticResource Muted}" />
+                                <controls:KeyValueEditor BindingContext="{Binding Params}" />
+                            </VerticalStackLayout>
+                        </ScrollView>
+
+                        <!-- Headers -->
+                        <ScrollView IsVisible="{Binding EditorSection, Converter={StaticResource Equals}, ConverterParameter=Headers}">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="User-Agent and Accept are added automatically unless you set them (see Settings)." Style="{StaticResource Muted}" />
+                                <controls:KeyValueEditor BindingContext="{Binding Headers}" />
+                            </VerticalStackLayout>
+                        </ScrollView>
+
+                        <!-- Body -->
+                        <Grid RowDefinitions="Auto,*" RowSpacing="8" IsVisible="{Binding EditorSection, Converter={StaticResource Equals}, ConverterParameter=Body}">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                                <HorizontalStackLayout Margin="-10,0,0,0">
+                                    <controls:SegmentButton Text="none" Key="None" SelectedKey="{Binding BodyModeKey}" Command="{Binding SelectBodyModeCommand}" />
+                                    <controls:SegmentButton Text="raw" Key="Raw" SelectedKey="{Binding BodyModeKey}" Command="{Binding SelectBodyModeCommand}" />
+                                    <controls:SegmentButton Text="x-www-form-urlencoded" Key="UrlEncoded" SelectedKey="{Binding BodyModeKey}" Command="{Binding SelectBodyModeCommand}" />
+                                    <controls:SegmentButton Text="form-data" Key="FormData" SelectedKey="{Binding BodyModeKey}" Command="{Binding SelectBodyModeCommand}" />
+                                    <controls:SegmentButton Text="binary" Key="Binary" SelectedKey="{Binding BodyModeKey}" Command="{Binding SelectBodyModeCommand}" />
+                                </HorizontalStackLayout>
+                                <Border Grid.Column="2" Style="{StaticResource InputShell}" WidthRequest="130" IsVisible="{Binding IsRawBody}">
+                                    <Picker ItemsSource="{Binding RawLanguages}" SelectedItem="{Binding SelectedRawLanguage}" />
+                                </Border>
+                                <Button Grid.Column="3" Text="Beautify" Command="{Binding BeautifyCommand}" Style="{StaticResource GhostButton}" IsVisible="{Binding IsRawBody}" />
+                            </Grid>
+
+                            <Label Grid.Row="1" Text="This request does not have a body." Style="{StaticResource Muted}" VerticalOptions="Start" Margin="0,12" IsVisible="{Binding IsNoBody}" />
+
+                            <Border Grid.Row="1" Style="{StaticResource Card}" Padding="6,2" IsVisible="{Binding IsRawBody}">
+                                <controls:CodeEditor Text="{Binding RawBody}" Language="{Binding SelectedRawLanguage.Value}" SubmitCommand="{Binding SendCommand}"
+                                                     Placeholder="Request body…  {{variables}} are resolved before sending." AutoSize="Disabled" />
+                            </Border>
+
+                            <ScrollView Grid.Row="1" IsVisible="{Binding IsUrlEncodedBody}">
+                                <controls:KeyValueEditor BindingContext="{Binding UrlEncoded}" />
+                            </ScrollView>
+
+                            <ScrollView Grid.Row="1" IsVisible="{Binding IsFormDataBody}">
+                                <controls:KeyValueEditor BindingContext="{Binding FormData}" />
+                            </ScrollView>
+
+                            <HorizontalStackLayout Grid.Row="1" Spacing="10" VerticalOptions="Start" Margin="0,12" IsVisible="{Binding IsBinaryBody}">
+                                <Button Text="Choose file…" Command="{Binding PickBinaryFileCommand}" />
+                                <Label Text="{Binding BinaryFileLabel}" Style="{StaticResource Mono}" />
+                            </HorizontalStackLayout>
+                        </Grid>
+
+                        <!-- Auth -->
+                        <ScrollView IsVisible="{Binding EditorSection, Converter={StaticResource Equals}, ConverterParameter=Auth}">
+                            <controls:AuthEditor BindingContext="{Binding Auth}" Margin="0,4,0,0" />
+                        </ScrollView>
+
+                        <!-- Notes -->
+                        <Border Style="{StaticResource Card}" Padding="6,2" IsVisible="{Binding EditorSection, Converter={StaticResource Equals}, ConverterParameter=Notes}">
+                            <Editor Text="{Binding Description}" Placeholder="Notes about this request (stored with it)." AutoSize="Disabled" FontFamily="{x:Null}" />
+                        </Border>
+                    </Grid>
+
+                    <BoxView Grid.Row="4" HeightRequest="1" Margin="-16,0" />
+
+                    <!-- ───── Response ───── -->
+                    <Grid Grid.Row="5" RowDefinitions="Auto,Auto,*" BindingContext="{Binding Response}" x:DataType="vm:ResponseViewModel" Padding="0,4,0,12">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <HorizontalStackLayout Margin="-10,0,0,0">
+                                <Label Text="RESPONSE" Style="{StaticResource SectionTitle}" Margin="10,0,6,0" />
+                                <controls:SegmentButton Text="Body" Key="Body" SelectedKey="{Binding Section}" Command="{Binding SelectSectionCommand}" />
+                                <controls:SegmentButton Text="Headers" Key="Headers" Badge="{Binding HeadersBadge}" SelectedKey="{Binding Section}" Command="{Binding SelectSectionCommand}" />
+                                <controls:SegmentButton Text="Request" Key="Request" SelectedKey="{Binding Section}" Command="{Binding SelectSectionCommand}" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Grid.Column="2" Spacing="6" IsVisible="{Binding HasResponse}" VerticalOptions="Center">
+                                <Border Style="{StaticResource Pill}">
+                                    <Label AutomationId="ResponseStatus" Text="{Binding StatusText}" TextColor="{Binding StatusColor}" FontAttributes="Bold" FontSize="12" />
+                                </Border>
+                                <Border Style="{StaticResource Pill}">
+                                    <Label Text="{Binding TimeText}" FontSize="12" />
+                                </Border>
+                                <Border Style="{StaticResource Pill}">
+                                    <Label Text="{Binding SizeText}" FontSize="12" />
+                                </Border>
+                                <Button Text="{Binding PrettyLabel}" Command="{Binding TogglePrettyCommand}" Style="{StaticResource GhostButton}"
+                                        IsVisible="{Binding CanPrettify}" ToolTipProperties.Text="Toggle pretty / raw" />
+                                <Button Text="Copy" Command="{Binding CopyBodyCommand}" Style="{StaticResource GhostButton}" />
+                                <Button Text="Save" Command="{Binding SaveBodyCommand}" Style="{StaticResource GhostButton}" />
+                            </HorizontalStackLayout>
+                        </Grid>
+
+                        <Label Grid.Row="1" Text="{Binding Notice}" Style="{StaticResource Muted}" Margin="0,4,0,0"
+                               IsVisible="{Binding Notice, Converter={StaticResource NotEmpty}}" />
+
+                        <!-- Empty -->
+                        <VerticalStackLayout Grid.Row="2" IsVisible="{Binding IsEmpty}" VerticalOptions="Center" HorizontalOptions="Center" Spacing="6">
+                            <Label Text="No response yet" FontAttributes="Bold" HorizontalOptions="Center" />
+                            <Label Text="Hit Send (Ctrl + Enter) to see it here." Style="{StaticResource Muted}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+
+                        <Grid Grid.Row="2" IsVisible="{Binding HasResponse}" Margin="0,8,0,0">
+                            <!-- Error -->
+                            <Border Style="{StaticResource Card}" Padding="14" VerticalOptions="Start" IsVisible="{Binding HasError}"
+                                    Stroke="{StaticResource Danger}">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="Could not get a response" FontAttributes="Bold" TextColor="{StaticResource Danger}" />
+                                    <Label Text="{Binding Error}" LineBreakMode="WordWrap" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Body -->
+                            <Border Style="{StaticResource Card}" Padding="6,2"
+                                    IsVisible="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=Body}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding HasError}" Value="True">
+                                        <Setter Property="IsVisible" Value="False" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <controls:CodeEditor AutomationId="ResponseBody" Text="{Binding BodyText}" Language="{Binding BodyLanguage}" IsReadOnly="True" AutoSize="Disabled" />
+                            </Border>
+
+                            <!-- Headers -->
+                            <Border Style="{StaticResource Card}" Padding="0"
+                                    IsVisible="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=Headers}">
+                                <CollectionView ItemsSource="{Binding Headers}" SelectionMode="None">
+                                    <CollectionView.ItemTemplate>
+                                        <DataTemplate x:DataType="models:KeyValueEntry">
+                                            <Grid ColumnDefinitions="260,*" Padding="12,6" ColumnSpacing="12">
+                                                <Label Text="{Binding Key}" FontAttributes="Bold" FontSize="12" LineBreakMode="TailTruncation" />
+                                                <Label Grid.Column="1" Text="{Binding Value}" Style="{StaticResource Mono}" LineBreakMode="WordWrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </CollectionView.ItemTemplate>
+                                </CollectionView>
+                            </Border>
+
+                            <!-- Request actually sent -->
+                            <Border Style="{StaticResource Card}" Padding="0"
+                                    IsVisible="{Binding Section, Converter={StaticResource Equals}, ConverterParameter=Request}">
+                                <Grid RowDefinitions="Auto,1,*">
+                                    <Label Text="{Binding ResolvedRequestLine}" Style="{StaticResource Mono}" Padding="12,10" LineBreakMode="CharacterWrap" />
+                                    <BoxView Grid.Row="1" HeightRequest="1" />
+                                    <CollectionView Grid.Row="2" ItemsSource="{Binding RequestHeaders}" SelectionMode="None">
+                                        <CollectionView.ItemTemplate>
+                                            <DataTemplate x:DataType="models:KeyValueEntry">
+                                                <Grid ColumnDefinitions="260,*" Padding="12,6" ColumnSpacing="12">
+                                                    <Label Text="{Binding Key}" FontAttributes="Bold" FontSize="12" />
+                                                    <Label Grid.Column="1" Text="{Binding Value}" Style="{StaticResource Mono}" LineBreakMode="WordWrap" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </CollectionView.ItemTemplate>
+                                    </CollectionView>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- ═════════════ Status bar ═════════════ -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Padding="14,0"
+              BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+            <Label Text="{Binding StatusMessage}" Style="{StaticResource Muted}" FontSize="11" />
+            <Label Grid.Column="1" Text="{Binding WorkspacePath}" Style="{StaticResource Muted}" FontSize="11" LineBreakMode="HeadTruncation" />
+        </Grid>
+        <BoxView Grid.Row="2" HeightRequest="1" VerticalOptions="Start" />
+
+        <!-- ═════════════ Welcome / connect an AI assistant (first launch, Help, F1) ═════════════ -->
+        <controls:WelcomeOverlay Grid.RowSpan="3" BindingContext="{Binding Welcome}" />
+    </Grid>
+</ContentPage>
