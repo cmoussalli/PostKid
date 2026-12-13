@@ -1,4 +1,4 @@
-# PostKid
+# PostKid (Postman meets Claude or Codex MCPs)
 
 A clean, local-first API client in the spirit of Postman, built on **.NET 10 + .NET MAUI**.
 No accounts, no cloud, no sync: every collection, request, environment, history entry and
